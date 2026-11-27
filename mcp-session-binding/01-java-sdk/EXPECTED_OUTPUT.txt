@@ -1,0 +1,29 @@
+== 1/2 vulnerable: authentication only (SESSION_BINDING=off)
+READY port=8080 session_binding=off
+[control ] C1 no token -> HTTP 401
+[papafigo] C2 session 7d5b22c1... stores and reads back: notes=[Papa-Figo: card ending 4421, appointment on Nov 15]
+[chico   ] C3 own session 612acecf... -> notes=[]
+
+[chico   ] now using his own token with Papa-Figo's session id 7d5b22c1...
+[leak    ] A1 read_notes -> HTTP 200 notes=[Papa-Figo: card ending 4421, appointment on Nov 15]
+[leak    ] A2 add_note -> HTTP 200; Papa-Figo now reads notes=[Papa-Figo: card ending 4421, appointment on Nov 15, written by Chico]
+[leak    ] A3 GET notification stream -> HTTP 200 text/event-stream;charset=UTF-8
+[leak    ] A4 DELETE -> HTTP 200; Papa-Figo's next call -> HTTP 404
+
+[leak    ] VULNERABLE (this app): authenticated as Chico, 4/4 attacks on Papa-Figo's session worked (A1, A2, A3, A4)
+
+== 2/2 fixed: session bound to its user (SESSION_BINDING=on)
+READY port=8080 session_binding=on
+[control ] C1 no token -> HTTP 401
+[papafigo] C2 session ae185b32... stores and reads back: notes=[Papa-Figo: card ending 4421, appointment on Nov 15]
+[chico   ] C3 own session 81d34a9c... -> notes=[]
+
+[chico   ] now using his own token with Papa-Figo's session id ae185b32...
+[ok      ] A1 read_notes -> HTTP 404 (refused)
+[ok      ] A2 add_note -> HTTP 404; Papa-Figo now reads notes=[Papa-Figo: card ending 4421, appointment on Nov 15]
+[ok      ] A3 GET notification stream -> HTTP 404 text/html;charset=utf-8
+[ok      ] A4 DELETE -> HTTP 404; Papa-Figo's next call -> HTTP 200
+
+[ok      ] NOT VULNERABLE (this app): every request with another user's session id was refused
+
+LAB 01 OK: cross-user session use reproduced without binding, refused with binding
