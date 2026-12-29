@@ -1,0 +1,2 @@
+-r deps.txt
+hypercorn==0.19.0 --hash=sha256:6ad9a209d8aa8f97111dcb212925d753a87d6c4632ca4ad2bb324cc14a8b9b55

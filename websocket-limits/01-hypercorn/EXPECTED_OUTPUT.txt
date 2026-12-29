@@ -1,0 +1,17 @@
+== 1/2 hypercorn 0.18.0
+[control] C1 a message of 5 bytes -> 'got 5 bytes'
+[control] C2 a compressed message of 15 MiB, under the limit -> 'got 15728640 bytes'
+[client ] A1 one message that never ends: 1.0 MiB to send, 1024 MiB when inflated
+[leak   ] A1 sent 1.0 MiB -> close code 1009, connection still OPEN, server memory 77 -> 1174 MiB (+1097)
+
+[leak   ] LIMIT NOT ENFORCED: the server went on storing the message after it said 1009 (message too big)
+
+== 2/2 hypercorn 0.19.0
+[control] C1 a message of 5 bytes -> 'got 5 bytes'
+[control] C2 a compressed message of 15 MiB, under the limit -> 'got 15728640 bytes'
+[client ] A1 one message that never ends: 1.0 MiB to send, 1024 MiB when inflated
+[ok     ] A1 sent 1.0 MiB -> close code 1009, connection closed, server memory 122 -> 203 MiB (+80)
+
+[ok     ] LIMIT ENFORCED: the server dropped the message and closed the connection
+
+LAB 01 OK: memory growth reproduced on 0.18.0, stopped on 0.19.0
